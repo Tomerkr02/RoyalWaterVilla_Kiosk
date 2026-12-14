@@ -70,6 +70,7 @@ const defaultShabbatLabels = ['הדלקה', 'כיבוי', 'הדלקה', 'כיב�
 const executedStorageKey = 'royal-water-villa-shabbat-executed-actions';
 const actionVersions = new Map<DeviceId, number>();
 let shabbatRunnerBusy = false;
+let syncBusy = false;
 
 function createDefaultShabbatMode(): ShabbatModeState {
   return {
@@ -171,7 +172,10 @@ export const useSmartHomeStore = create<SmartHomeStore>()(
     (set, get) => ({
   devices,
   scenes,
-  states: initialDeviceStates,
+  states: Object.fromEntries(devices.map((device) => [device.id, {
+    ...initialDeviceStates[device.id],
+    isAvailable: provider.name !== 'Home Assistant'
+  }])) as DeviceStateMap,
   pending: {} as CommandStatus,
   provider,
   health: provider.getHealth(),
@@ -179,10 +183,15 @@ export const useSmartHomeStore = create<SmartHomeStore>()(
   shabbatMode: createDefaultShabbatMode(),
   shabbatExecution: createDefaultExecutionState(),
   async sync() {
+    if (syncBusy) return;
+    syncBusy = true;
+    const versions = new Map(actionVersions);
     try {
       const states = await get().provider.getStates();
       set((store) => ({
-        states: mergeStates(store.states, states),
+        states: mergeStates(store.states, Object.fromEntries(Object.entries(states).filter(([id]) =>
+          !store.pending[id as DeviceId] && versions.get(id as DeviceId) === actionVersions.get(id as DeviceId)
+        ))),
         health: store.provider.getHealth(),
         lastSyncAt: Date.now(),
         error: undefined,
@@ -194,6 +203,7 @@ export const useSmartHomeStore = create<SmartHomeStore>()(
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unable to sync devices';
       set({
+        states: Object.fromEntries(Object.entries(get().states).map(([id, state]) => [id, { ...state, isAvailable: false }])) as DeviceStateMap,
         health: { status: 'error', label: 'Error' },
         error: message,
         debug: {
@@ -201,6 +211,8 @@ export const useSmartHomeStore = create<SmartHomeStore>()(
           lastHaError: message
         }
       });
+    } finally {
+      syncBusy = false;
     }
   },
   async setDeviceState(deviceId, patch) {
@@ -253,7 +265,7 @@ export const useSmartHomeStore = create<SmartHomeStore>()(
             }
 
             const isFinalRefresh = delay === targetedSyncDelays[targetedSyncDelays.length - 1];
-            const shouldApplyRefresh = isFinalRefresh || typeof patch.isOn !== 'boolean' || refreshed.isOn === targetState;
+            const shouldApplyRefresh = !refreshed.isAvailable || isFinalRefresh || typeof patch.isOn !== 'boolean' || refreshed.isOn === targetState;
 
             set((store) => ({
               states: shouldApplyRefresh
@@ -320,7 +332,7 @@ export const useSmartHomeStore = create<SmartHomeStore>()(
           confirmed
         });
       }
-      const shouldApplyConfirmed = get().provider.name === 'Mock' || typeof patch.isOn !== 'boolean' || confirmed.isOn === targetState;
+      const shouldApplyConfirmed = !confirmed.isAvailable || get().provider.getHealth().status === 'mock' || typeof patch.isOn !== 'boolean' || confirmed.isOn === targetState;
       set((store) => ({
         states: isCurrentActionVersion(deviceId, actionVersion) && shouldApplyConfirmed
           ? {
@@ -330,7 +342,7 @@ export const useSmartHomeStore = create<SmartHomeStore>()(
           : store.states,
         pending: {
           ...store.pending,
-          [deviceId]: isCurrentActionVersion(deviceId, actionVersion) && store.provider.name === 'Mock' ? false : store.pending[deviceId]
+          [deviceId]: isCurrentActionVersion(deviceId, actionVersion) && store.provider.getHealth().status === 'mock' ? false : store.pending[deviceId]
         },
         lastSyncAt: isCurrentActionVersion(deviceId, actionVersion) && shouldApplyConfirmed ? Date.now() : store.lastSyncAt,
         health: store.provider.getHealth(),
@@ -515,6 +527,12 @@ export const useSmartHomeStore = create<SmartHomeStore>()(
               isOn: targetIsOn,
               fanSpeed: device.kind === 'fan' && targetIsOn ? 2 : device.kind === 'fan' ? 0 : undefined
             });
+
+            // Commands report errors in store state so UI handlers can remain fire-and-forget.
+            // The scheduler must not record a failed or unavailable command as successful.
+            if (!get().states[device.id].isAvailable || get().states[device.id].isOn !== targetIsOn || get().error) {
+              throw new Error(get().error ?? 'Shabbat device state was not confirmed');
+            }
 
             set((current) => ({
               shabbatExecution: {

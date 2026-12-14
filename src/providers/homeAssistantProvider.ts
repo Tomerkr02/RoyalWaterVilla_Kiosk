@@ -201,7 +201,7 @@ async function fetchEntityState(config: HomeAssistantConfig, device: Device) {
   const response = await request<StatesResponse>(config, `/states?entity_id=${encodeURIComponent(device.entityId ?? '')}`);
   const entity = response.states[0];
   if (!entity) {
-    throw new Error(`Home Assistant state not found for ${device.entityId}`);
+    return toDeviceState({ entity_id: device.entityId ?? '', state: 'unavailable' });
   }
   if (import.meta.env.DEV) {
     console.info('[HA] mapped current state', {
@@ -230,10 +230,7 @@ export function createHomeAssistantProvider(): SmartHomeProvider | null {
       const entityById = new Map(response.states.map((entity) => [entity.entity_id, entity]));
       const entityStates = mappedDevices.map((device) => {
         const entity = entityById.get(device.entityId ?? '');
-        if (!entity) {
-          throw new Error(`Home Assistant state not found for ${device.entityId}`);
-        }
-        return [device.id, toDeviceState(entity)] as const;
+        return [device.id, toDeviceState(entity ?? { entity_id: device.entityId ?? '', state: 'unavailable' })] as const;
       });
 
       return Object.fromEntries(entityStates) as DeviceStateMap;

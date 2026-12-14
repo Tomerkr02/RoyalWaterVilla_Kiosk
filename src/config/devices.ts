@@ -46,6 +46,22 @@ export const devices: Device[] = [
     tuya: { deviceId: 'bffcde940e008e6f8bsiaj', commandCode: 'switch_1' }
   },
   {
+    id: 'stoneWallLight1',
+    name: 'Stone Wall Light 1',
+    subtitle: 'Stone wall, side 1',
+    area: 'outdoor',
+    kind: 'light',
+    entityId: 'switch.tvrt_qyr_lbnym_stonewall_switch_1'
+  },
+  {
+    id: 'stoneWallLight2',
+    name: 'Stone Wall Light 2',
+    subtitle: 'Stone wall, side 2',
+    area: 'outdoor',
+    kind: 'light',
+    entityId: 'switch.tvrt_qyr_lbnym_stonewall_switch_2'
+  },
+  {
     id: 'backPathwayLight',
     name: 'Back pathway light',
     subtitle: 'Rear garden path',
@@ -128,6 +144,8 @@ export const devices: Device[] = [
 ];
 
 export const deviceById = Object.fromEntries(devices.map((device) => [device.id, device])) as Record<DeviceId, Device>;
+
+export const lightDeviceIds = devices.filter((device) => device.kind === 'light').map((device) => device.id);
 
 export const initialDeviceStates: DeviceStateMap = Object.fromEntries(
   devices.map((device) => [

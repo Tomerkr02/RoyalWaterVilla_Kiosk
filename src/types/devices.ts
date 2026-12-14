@@ -11,6 +11,8 @@ export type DeviceId =
   | 'salonLedWall'
   | 'pergolaLight'
   | 'wallLight'
+  | 'stoneWallLight1'
+  | 'stoneWallLight2'
   | 'backPathwayLight'
   | 'poolLight'
   | 'outdoorBarLight'

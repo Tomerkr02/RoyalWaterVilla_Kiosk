@@ -1292,3 +1292,53 @@ button {
     justify-items: start;
   }
 }
+
+.rwv-status-unavailable {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  color: #ffb4a8;
+  background: rgba(255, 107, 107, 0.12);
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.rwv-toggle:disabled { opacity: 0.45; cursor: not-allowed; }
+.rwv-shabbat-device-head > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+
+@media (min-width: 701px) and (max-width: 1400px) {
+  .rwv-topbar { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .rwv-language { grid-column: 1; grid-row: 1; justify-self: start; }
+  .rwv-provider-chip { grid-column: 2; grid-row: 1; }
+  .rwv-logo { grid-column: 3; grid-row: 1; }
+  .rwv-clock { display: none; }
+  .rwv-area-tabs { grid-column: 1 / -1; grid-row: 2; width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .rwv-area-tab { min-width: 0; }
+}
+
+@media (orientation: portrait) and (max-width: 1200px) {
+  .rotate-hint { position: static; margin-top: 12px; }
+}
+
+@media (max-width: 380px) {
+  .rwv-shabbat-schedule-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 700px) {
+  .rwv-shell { padding: 12px; }
+  .rwv-topbar { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rwv-logo { grid-column: 1; grid-row: 1; justify-self: start; }
+  .rwv-language { grid-row: 2; justify-self: start; }
+  .rwv-area-tabs { grid-column: 1; grid-row: 3; min-width: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rwv-area-tab { min-width: 0; }
+  .rwv-provider-chip { grid-column: 1 / -1; justify-self: start; }
+  .rwv-device-grid, .rwv-shabbat-device-grid, .rwv-bottom-status { grid-template-columns: minmax(0, 1fr); }
+  .rwv-devices-section, .rwv-shabbat-screen { padding: 14px; min-width: 0; }
+  .rwv-panel-heading { flex-wrap: wrap; }
+  .rwv-device-status { flex-wrap: wrap; }
+  .rwv-shabbat-device-head { flex-wrap: wrap; }
+  .rwv-all-light-actions { grid-template-columns: minmax(0, 1fr); }
+  .rotate-hint { position: static; margin-top: 12px; }
+}

@@ -10,6 +10,7 @@ export type Translation = {
     guestTablet: string;
     rotateHint: string;
     active: string;
+    activeLights: string;
     lastSync: string;
     notSynced: string;
     sync: string;
@@ -112,6 +113,7 @@ export const translations: Record<Language, Translation> = {
       guestTablet: 'טאבלט אורחים',
       rotateHint: 'לחוויה מיטבית, סובבו את הטאבלט למצב אופקי.',
       active: 'פעילים',
+      activeLights: 'אורות דולקים',
       lastSync: 'סנכרון אחרון',
       notSynced: 'טרם סונכרן',
       sync: 'סנכרון',
@@ -194,7 +196,7 @@ export const translations: Record<Language, Translation> = {
       turnOn: 'הדלקה',
       turnOff: 'כיבוי',
       cardSubtitle: 'תזמון רגוע למכשירי הווילה',
-      screenSubtitle: 'בחרו זמני הדלקה וכיבוי לכל מכשיר. הפעולות נשמרות בטאבלט ולא נשלחות עדיין ל-Home Assistant.',
+      screenSubtitle: 'בחרו זמני הדלקה וכיבוי לכל מכשיר. התזמונים נשמרים בטאבלט ופועלים דרך Home Assistant כשהיישום פתוח.',
       mainToggle: 'הפעלת מצב שבת',
       schedulesMuted: 'הזמנים שמורים אך כבויים עד להפעלה',
       schedulesReady: 'אפשר לערוך את זמני השבת',
@@ -275,6 +277,8 @@ export const translations: Record<Language, Translation> = {
       salonLedWall: { name: 'קיר LED סלון', subtitle: 'תאורת אווירה מרכזית' },
       pergolaLight: { name: 'תאורת פרגולה', subtitle: 'קירוי חוץ' },
       wallLight: { name: 'תאורת חומה', subtitle: 'קיר היקפי' },
+      stoneWallLight1: { name: 'תאורת קיר לבנים - צד 1', subtitle: 'קיר לבנים, צד 1' },
+      stoneWallLight2: { name: 'תאורת קיר לבנים - צד 2', subtitle: 'קיר לבנים, צד 2' },
       backPathwayLight: { name: 'תאורת שביל אחורי', subtitle: 'שביל גינה אחורי' },
       poolLight: { name: 'תאורת בריכה', subtitle: 'אור על קו המים' },
       outdoorBarLight: { name: 'תאורת בר חיצוני', subtitle: 'דלפק הבר בבריכה' },
@@ -299,6 +303,7 @@ export const translations: Record<Language, Translation> = {
       guestTablet: 'Guest tablet',
       rotateHint: 'For the best experience, rotate the tablet to landscape.',
       active: 'active',
+      activeLights: 'lights on',
       lastSync: 'last sync',
       notSynced: 'Not synced',
       sync: 'Sync',
@@ -381,7 +386,7 @@ export const translations: Record<Language, Translation> = {
       turnOn: 'Turn on',
       turnOff: 'Turn off',
       cardSubtitle: 'Calm scheduling for villa devices',
-      screenSubtitle: 'Choose on and off times for each device. Schedules are saved on this tablet and do not run Home Assistant yet.',
+      screenSubtitle: 'Choose on and off times for each device. Schedules are saved on this tablet and run through Home Assistant while the app is open.',
       mainToggle: 'Enable Shabbat Mode',
       schedulesMuted: 'Times are saved but disabled until active',
       schedulesReady: 'Shabbat times can be edited',
@@ -462,6 +467,8 @@ export const translations: Record<Language, Translation> = {
       salonLedWall: { name: 'Salon LED wall', subtitle: 'Ambient feature wall' },
       pergolaLight: { name: 'Pergola light', subtitle: 'Outdoor canopy' },
       wallLight: { name: 'Wall light', subtitle: 'Perimeter wall' },
+      stoneWallLight1: { name: 'Stone Wall Light 1', subtitle: 'Stone wall, side 1' },
+      stoneWallLight2: { name: 'Stone Wall Light 2', subtitle: 'Stone wall, side 2' },
       backPathwayLight: { name: 'Back pathway light', subtitle: 'Rear garden path' },
       poolLight: { name: 'Pool light', subtitle: 'Waterline glow' },
       outdoorBarLight: { name: 'Outdoor bar light', subtitle: 'Pool bar counter' },
@@ -486,6 +493,7 @@ export const translations: Record<Language, Translation> = {
       guestTablet: 'Tablette invités',
       rotateHint: 'Pour une meilleure expérience, utilisez la tablette en mode paysage.',
       active: 'actifs',
+      activeLights: 'lumières allumées',
       lastSync: 'dernière synchro',
       notSynced: 'Non synchronisé',
       sync: 'Synchroniser',
@@ -568,7 +576,7 @@ export const translations: Record<Language, Translation> = {
       turnOn: 'Allumer',
       turnOff: 'Éteindre',
       cardSubtitle: 'Programmation sereine des appareils',
-      screenSubtitle: 'Choisissez les heures d’allumage et d’extinction pour chaque appareil. Les horaires sont enregistrés sur la tablette et ne lancent pas encore Home Assistant.',
+      screenSubtitle: 'Choisissez les heures d’allumage et d’extinction pour chaque appareil. Les horaires sont enregistrés sur la tablette et exécutés via Home Assistant lorsque l’application est ouverte.',
       mainToggle: 'Activer le Mode Chabbat',
       schedulesMuted: 'Les horaires sont enregistrés mais désactivés',
       schedulesReady: 'Les horaires de Chabbat peuvent être modifiés',
@@ -649,6 +657,8 @@ export const translations: Record<Language, Translation> = {
       salonLedWall: { name: 'Mur LED salon', subtitle: 'Mur d’ambiance' },
       pergolaLight: { name: 'Lumière pergola', subtitle: 'Auvent extérieur' },
       wallLight: { name: 'Lumière murale', subtitle: 'Mur périphérique' },
+      stoneWallLight1: { name: 'Éclairage du mur en pierre 1', subtitle: 'Mur en pierre, côté 1' },
+      stoneWallLight2: { name: 'Éclairage du mur en pierre 2', subtitle: 'Mur en pierre, côté 2' },
       backPathwayLight: { name: 'Chemin arrière', subtitle: 'Allée du jardin' },
       poolLight: { name: 'Lumière piscine', subtitle: 'Lueur au bord de l’eau' },
       outdoorBarLight: { name: 'Lumière bar extérieur', subtitle: 'Comptoir de piscine' },

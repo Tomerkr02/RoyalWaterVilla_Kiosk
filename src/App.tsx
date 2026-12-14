@@ -21,6 +21,7 @@ import {
   Waves,
   Wifi
 } from 'lucide-react';
+import { devices as configuredDevices, lightDeviceIds } from './config/devices';
 import blueWaterNightImage from './assets/images/royal-water-villa-blue-water-night-view-25.png';
 import { useI18n, useLanguageStore } from './i18n/useLanguageStore';
 import type { Language, Translation } from './i18n/translations';
@@ -31,31 +32,17 @@ type AreaView = DeviceArea | 'allDevices';
 type View = 'home' | 'shabbat' | AreaView;
 
 const areaTabs: Array<{ id: AreaView; icon: typeof Home; deviceIds: DeviceId[] }> = [
-  { id: 'salon', icon: Sofa, deviceIds: ['salonCeilingSpots', 'salonLedWall'] },
-  { id: 'outdoor', icon: Trees, deviceIds: ['pergolaLight', 'wallLight', 'backPathwayLight', 'outdoorWallLight'] },
-  { id: 'pool', icon: Waves, deviceIds: ['poolLight', 'outdoorBarLight'] },
-  { id: 'bedroom', icon: BedDouble, deviceIds: ['bedroomFanLight', 'ceilingFan', 'bedroomAc'] },
-  { id: 'bathroom', icon: Bath, deviceIds: ['bathroomLight', 'bathroomHeater'] },
-  {
-    id: 'allDevices',
-    icon: Lamp,
-    deviceIds: [
-      'salonCeilingSpots',
-      'salonLedWall',
-      'pergolaLight',
-      'wallLight',
-      'backPathwayLight',
-      'outdoorWallLight',
-      'poolLight',
-      'outdoorBarLight',
-      'bathroomLight',
-      'bedroomFanLight',
-      'ceilingFan',
-      'bedroomAc',
-      'bathroomHeater'
-    ]
-  }
-];
+  { id: 'salon', icon: Sofa },
+  { id: 'outdoor', icon: Trees },
+  { id: 'pool', icon: Waves },
+  { id: 'bedroom', icon: BedDouble },
+  { id: 'bathroom', icon: Bath },
+  { id: 'allDevices', icon: Lamp }
+].map((tab) => ({
+  ...tab,
+  id: tab.id as AreaView,
+  deviceIds: configuredDevices.filter((device) => tab.id === 'allDevices' || device.area === tab.id).map((device) => device.id)
+}));
 
 const areaIcons: Record<DeviceArea, typeof Home> = {
   salon: Sofa,
@@ -64,9 +51,6 @@ const areaIcons: Record<DeviceArea, typeof Home> = {
   bedroom: BedDouble,
   bathroom: ThermometerSun
 };
-
-const allDeviceIds = areaTabs.find((tab) => tab.id === 'allDevices')?.deviceIds ?? [];
-const lightDeviceIds = allDeviceIds.filter((deviceId) => deviceId !== 'ceilingFan' && deviceId !== 'bedroomAc' && deviceId !== 'bathroomHeater');
 
 function providerLabel(status: string, t: Translation) {
   if (status === 'mock') return t.app.mockMode;
@@ -185,12 +169,13 @@ function TopBar({ selectedView, setSelectedView }: { selectedView: View; setSele
   );
 }
 
-function Toggle({ isOn, pending, onClick, label }: { isOn: boolean; pending?: boolean; onClick: () => void; label: string }) {
+function Toggle({ isOn, pending, disabled, onClick, label }: { isOn: boolean; pending?: boolean; disabled?: boolean; onClick: () => void; label: string }) {
   return (
     <motion.button
       type="button"
       aria-label={label}
-      aria-pressed={isOn}
+      aria-pressed={disabled ? undefined : isOn}
+      disabled={disabled}
       whileTap={{ scale: 0.92 }}
       onClick={(event) => {
         event.stopPropagation();
@@ -219,25 +204,26 @@ function DeviceCard({ device }: { device: Device }) {
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       whileTap={{ scale: 0.985 }}
-      className={['rwv-device-card', state.isOn ? 'rwv-device-on' : '', pending ? 'rwv-device-syncing' : '', error ? 'rwv-device-error' : ''].join(' ')}
-      onClick={() => void toggleDevice(device.id)}
+      className={['rwv-device-card', state.isAvailable && state.isOn ? 'rwv-device-on' : '', pending ? 'rwv-device-syncing' : '', error ? 'rwv-device-error' : ''].join(' ')}
+      onClick={() => { if (state.isAvailable) void toggleDevice(device.id); }}
     >
       <div className="rwv-device-top">
         <div className="rwv-device-icon">
           <Icon size={24} />
         </div>
         <Toggle
-          isOn={state.isOn}
+          isOn={state.isAvailable && state.isOn}
+          disabled={!state.isAvailable}
           pending={pending}
-          label={`${state.isOn ? t.app.turnOff : t.app.turnOn} ${copy.name}`}
-          onClick={() => void toggleDevice(device.id)}
+          label={`${!state.isAvailable ? t.app.unavailable : state.isOn ? t.app.turnOff : t.app.turnOn} ${copy.name}`}
+          onClick={() => { if (state.isAvailable) void toggleDevice(device.id); }}
         />
       </div>
       <h3>{copy.name}</h3>
       <p>{copy.subtitle}</p>
       <div className="rwv-device-status">
-        <span className={pending ? 'rwv-status-syncing' : state.isOn ? 'rwv-status-on' : 'rwv-status-off'}>
-          {pending ? t.app.sending : state.isOn ? t.app.on : t.app.off}
+        <span className={!state.isAvailable ? 'rwv-status-unavailable' : pending ? 'rwv-status-syncing' : state.isOn ? 'rwv-status-on' : 'rwv-status-off'}>
+          {!state.isAvailable ? t.app.unavailable : pending ? t.app.sending : state.isOn ? t.app.on : t.app.off}
         </span>
         <small>{pending ? t.app.synced : `${t.app.synced} ${formatTime(state.lastSyncedAt, language, t.app.notSynced)}`}</small>
       </div>
@@ -247,6 +233,7 @@ function DeviceCard({ device }: { device: Device }) {
             <button
               key={speed}
               type="button"
+              disabled={!state.isAvailable}
               className={state.fanSpeed === speed ? 'active' : ''}
               onClick={(event) => {
                 event.stopPropagation();
@@ -310,7 +297,7 @@ function ClimateCard({ device }: { device: Device }) {
         <button
           type="button"
           className={['rwv-climate-power', state.isOn ? 'active' : ''].join(' ')}
-          aria-label={`${state.isOn ? t.app.turnOff : t.app.turnOn} ${copy.name}`}
+          aria-label={`${!state.isAvailable ? t.app.unavailable : state.isOn ? t.app.turnOff : t.app.turnOn} ${copy.name}`}
           onClick={() => void setDeviceState(device.id, { isOn: !state.isOn, hvacMode: state.isOn ? 'off' : activeMode })}
         >
           <Power size={19} />
@@ -377,8 +364,8 @@ function ClimateCard({ device }: { device: Device }) {
       </div>
 
       <div className="rwv-device-status">
-        <span className={pending ? 'rwv-status-syncing' : state.isOn ? 'rwv-status-on' : 'rwv-status-off'}>
-          {pending ? t.app.sending : state.isOn ? t.app.on : t.app.off}
+        <span className={!state.isAvailable ? 'rwv-status-unavailable' : pending ? 'rwv-status-syncing' : state.isOn ? 'rwv-status-on' : 'rwv-status-off'}>
+          {!state.isAvailable ? t.app.unavailable : pending ? t.app.sending : state.isOn ? t.app.on : t.app.off}
         </span>
         <small>{pending ? t.app.synced : `${t.app.synced} ${formatTime(state.lastSyncedAt, language, t.app.notSynced)}`}</small>
       </div>
@@ -594,7 +581,7 @@ function ShabbatModePanel() {
                   <h3>{t.devices[device.id].name}</h3>
                 </div>
                 <div className="rwv-shabbat-card-statuses">
-                  <div className={deviceState.isOn ? 'rwv-status-on' : 'rwv-status-off'}>{deviceState.isOn ? t.app.on : t.app.off}</div>
+                  <div className={!deviceState.isAvailable ? 'rwv-status-unavailable' : deviceState.isOn ? 'rwv-status-on' : 'rwv-status-off'}>{!deviceState.isAvailable ? t.app.unavailable : deviceState.isOn ? t.app.on : t.app.off}</div>
                   <div className={['rwv-shabbat-execution-pill', `status-${executionStatus ?? 'waiting'}`].join(' ')}>
                     {shabbatStatusLabel(executionStatus, t)}
                   </div>
@@ -626,6 +613,8 @@ function ShabbatModePanel() {
 function AreaDevicePanel({ selectedView }: { selectedView: AreaView }) {
   const { t } = useI18n();
   const devices = useSmartHomeStore((store) => store.devices);
+  const states = useSmartHomeStore((store) => store.states);
+  const activeLights = lightDeviceIds.filter((id) => states[id].isAvailable && states[id].isOn).length;
   const selectedTab = areaTabs.find((tab) => tab.id === selectedView) ?? areaTabs[0];
   const visibleDevices = useMemo(() => devices.filter((device) => selectedTab.deviceIds.includes(device.id)), [devices, selectedTab.deviceIds]);
 
@@ -636,7 +625,7 @@ function AreaDevicePanel({ selectedView }: { selectedView: AreaView }) {
           <span>{t.dashboard.selectedArea}</span>
           <h2>{t.dashboard.areas[selectedView].label}</h2>
         </div>
-        <div className="rwv-panel-count">{selectedTab.deviceIds.length} {t.dashboard.devicesCount}</div>
+        <div className="rwv-panel-count">{selectedTab.deviceIds.length} {t.dashboard.devicesCount}<br />{activeLights} {t.app.activeLights}</div>
       </div>
       <AnimatePresence mode="wait">
         <motion.div key={selectedView} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.18 }}>
@@ -707,9 +696,14 @@ export function App() {
     const handleVisible = () => {
       if (document.visibilityState === 'visible') void sync();
     };
+    // The existing provider uses the REST proxy; refresh external changes while visible.
+    const refreshId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void sync();
+    }, 5_000);
     window.addEventListener('focus', sync);
     document.addEventListener('visibilitychange', handleVisible);
     return () => {
+      window.clearInterval(refreshId);
       window.removeEventListener('focus', sync);
       document.removeEventListener('visibilitychange', handleVisible);
     };

@@ -200,6 +200,8 @@ Supported mapped entities:
 - Salon LED wall
 - Pergola light
 - Wall light
+- Stone Wall Light 1 (outdoor, independent stone wall channel 1)
+- Stone Wall Light 2 (outdoor, independent stone wall channel 2)
 - Back pathway light
 - Pool light
 - Outdoor bar light
@@ -215,8 +217,19 @@ Supported mapped entities:
 - Taps update the UI optimistically immediately.
 - Commands are sent in the background.
 - After each command, only the affected entity is synced.
-- There is no heavy full-state polling loop.
+- While the page is visible, mapped states refresh every five seconds through the existing Home Assistant REST proxy. Refreshes do not overwrite pending commands.
 - On command failure, the card reverts and the status indicator moves to `Error`.
+- Missing, unknown, and unavailable entity states display `Unavailable`, not `Off`.
+- Both stone wall channels have independent controls and Shabbat schedules. Shabbat schedules run on this tablet while the app is open; saved settings from earlier versions are preserved.
+- All-light actions include both channels. Arrival, Pool Evening, and Sleep presets retain their existing device selections.
+
+## Regression Tests
+
+```bash
+npm test
+```
+
+Tests use simulated Home Assistant responses and do not operate physical devices.
 
 ## Production Build
 
